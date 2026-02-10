@@ -1,0 +1,409 @@
+
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Walentynka 🦆💗</title>
+  <style>
+    :root{
+      --bg1:#0b1020; --bg2:#121a33;
+      --card: rgba(255,255,255,0.10);
+      --stroke: rgba(255,255,255,0.18);
+      --text:#fff; --muted: rgba(255,255,255,.82);
+      --yes1:#22c55e; --yes2:#16a34a;
+      --no1:#ff6b6b; --no2:#ef4444;
+      --shadow: 0 25px 80px rgba(0,0,0,.55);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100svh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 30% 10%, #ff4da6 0%, transparent 55%),
+        radial-gradient(1100px 800px at 70% 90%, #7c3aed 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+      padding:18px;
+    }
+
+    /* emoji tło */
+    .emoji-layer{
+      position:fixed;
+      inset:-25vmin;
+      pointer-events:none;
+      opacity:.35;
+      filter: blur(.2px);
+    }
+    .emoji-layer::before,
+    .emoji-layer::after{
+      content:"💗 💖 💕 💘 💝 💞 🩷 ";
+      position:absolute;
+      inset:0;
+      font-size: 28px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      text-shadow: 0 8px 20px rgba(0,0,0,.35);
+      transform: rotate(-8deg) translateY(0);
+      animation: floatA 14s linear infinite;
+    }
+    .emoji-layer::after{
+      opacity:.55;
+      font-size: 22px;
+      transform: rotate(10deg) translateY(0);
+      animation: floatB 18s linear infinite;
+    }
+    @keyframes floatA{ from{transform:rotate(-8deg) translateY(0)} to{transform:rotate(-8deg) translateY(-220px)} }
+    @keyframes floatB{ from{transform:rotate(10deg) translateY(0)}  to{transform:rotate(10deg) translateY(-260px)} }
+
+    /* po kliknięciu TAK tło staje się kaczko-sercowe */
+    body.accepted .emoji-layer::before,
+    body.accepted .emoji-layer::after{
+      content:"🦆 💗 🦆 💖 🦆 💕 🦆 💘 🦆 💝 🦆 💞 🦆 🩷 ";
+      opacity:.45;
+    }
+
+    /* “telefon” */
+    .phone{
+      width:min(420px, 94vw);
+      aspect-ratio: 9 / 19.5;
+      max-height: 86svh;
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      border:1px solid var(--stroke);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+      padding: 22px 18px;
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+      backdrop-filter: blur(10px);
+    }
+    .notch{
+      position:absolute; top:10px; left:50%;
+      transform:translateX(-50%);
+      width: 130px; height: 26px;
+      background: rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 0 0 18px 18px;
+      filter: blur(.2px);
+    }
+    .statusbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:12px;
+      color: rgba(255,255,255,.78);
+      padding: 2px 4px 8px;
+      user-select:none;
+    }
+
+    .card{
+      margin-top: 18px;
+      background: rgba(0,0,0,.20);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 22px;
+      padding: 18px 16px;
+    }
+
+    .question{
+      font-weight: 900;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+      font-size: clamp(16px, 2.25vw, 20px);
+      line-height: 1.35;
+      text-align:center;
+      margin:0;
+    }
+    .hint{
+      margin: 12px 0 0;
+      text-align:center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .playground{
+      position:relative;
+      flex: 1;
+      border-radius: 22px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(0,0,0,.10);
+      overflow:hidden;
+      padding: 16px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      gap: 14px;
+    }
+
+    .btn{
+      border:none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: .5px;
+      cursor:pointer;
+      box-shadow: 0 12px 28px rgba(0,0,0,.35);
+      transition: transform .08s ease, filter .15s ease;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+
+    #yesBtn{
+      background: linear-gradient(180deg, var(--yes1), var(--yes2));
+      color:#07160b;
+      min-width: 120px;
+    }
+
+    /* NIE absolutne i uciekające */
+    #noBtn{
+      position:absolute;
+      left: 50%;
+      top: 24%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(180deg, var(--no1), var(--no2));
+      color:#1b0b0b;
+      min-width: 120px;
+    }
+
+    /* ekran po TAK */
+    .acceptedView{
+      display:none;
+      text-align:center;
+      padding: 8px 6px 0;
+    }
+    body.accepted .card{ display:none; }
+    body.accepted .playground{ border-style: solid; }
+    body.accepted .acceptedView{ display:block; }
+
+    .big{
+      margin: 6px 0 12px;
+      font-weight: 1000;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      font-size: clamp(20px, 3.4vw, 32px);
+      text-shadow: 0 12px 40px rgba(0,0,0,.45);
+    }
+
+    .duckGif{
+      width: min(260px, 78%);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 18px 50px rgba(0,0,0,.45);
+      display:block;
+      margin: 0 auto 10px;
+      background: rgba(0,0,0,.2);
+    }
+
+    .footer{
+      text-align:center;
+      font-size: 12px;
+      color: rgba(255,255,255,.65);
+      user-select:none;
+      padding-bottom: 6px;
+    }
+
+    /* latające serduszka (po TAK) */
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      display:none;
+      z-index: 50;
+    }
+    body.accepted .hearts{ display:block; }
+
+    .heart{
+      position:absolute;
+      bottom:-40px;
+      font-size: 22px;
+      animation: rise linear forwards;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,.35));
+      will-change: transform, opacity;
+    }
+    @keyframes rise{
+      0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(-120vh) translateX(var(--drift)) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="emoji-layer" aria-hidden="true"></div>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+  <div class="phone" role="application" aria-label="Walentynkowa strona">
+    <div class="notch" aria-hidden="true"></div>
+
+    <div class="statusbar" aria-hidden="true">
+      <span>📶 5G</span>
+      <span>🔋 100%</span>
+    </div>
+
+    <div class="card">
+      <p class="question"><b>OLU MOJE SŁONECZKO CZY BĘDZIESZ MOJĄ KACZUŚOWĄ WALENTYNKĄ ?</b></p>
+      <p class="hint">Wybierz opcję 👇</p>
+    </div>
+
+    <div class="acceptedView" id="acceptedView">
+      <div class="big">WIEDZIAŁEM ŻE SIĘ ZGODZISZ :D KOCHAM CIĘ</div>
+
+      <!-- GIF szczęśliwej kaczki (działa od razu z internetu).
+           Jeśli wolisz lokalny plik: pobierz gif i podmień src na np. duck.gif -->
+      <img
+        class="duckGif"
+        alt="Szczęśliwa kaczka"
+        src="https://media.giphy.com/media/13CoXDiaCcCoyk/giphy.gif"
+        referrerpolicy="no-referrer"
+      />
+
+      <div class="footer">🦆💗🦆💗🦆</div>
+    </div>
+
+    <div class="playground" id="playground" aria-label="Przyciski">
+      <button class="btn" id="yesBtn">TAK</button>
+      <button class="btn" id="noBtn" type="button" aria-disabled="true">NIE</button>
+    </div>
+
+    <div class="footer">💗</div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const playground = document.getElementById('playground');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const heartsLayer = document.getElementById('hearts');
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function placeNoRandomly() {
+      const pad = 10;
+
+      const pgRect = playground.getBoundingClientRect();
+      const yesRect = yesBtn.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const maxX = pgRect.width  - noRect.width  - pad * 2;
+      const maxY = pgRect.height - noRect.height - pad * 2;
+
+      if (maxX < 0 || maxY < 0) return;
+
+      const yesLocal = {
+        x: yesRect.left - pgRect.left,
+        y: yesRect.top  - pgRect.top,
+        w: yesRect.width,
+        h: yesRect.height
+      };
+
+      let x, y, tries = 0;
+      do {
+        x = pad + Math.random() * maxX;
+        y = pad + Math.random() * maxY;
+        tries++;
+
+        const margin = 22;
+        const overlap =
+          x < yesLocal.x + yesLocal.w + margin &&
+          x + noRect.width > yesLocal.x - margin &&
+          y < yesLocal.y + yesLocal.h + margin &&
+          y + noRect.height > yesLocal.y - margin;
+
+        if (!overlap) break;
+      } while (tries < 40);
+
+      // zabezpieczenie, żeby nie wyskoczyło poza obszar
+      x = clamp(x, pad, pad + maxX);
+      y = clamp(y, pad, pad + maxY);
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top  = `${y}px`;
+      noBtn.style.transform = `translate(0, 0)`;
+    }
+
+    function dodge(e){
+      if (body.classList.contains('accepted')) return;
+      placeNoRandomly();
+      noBtn.style.filter = 'brightness(1.08)';
+      setTimeout(() => noBtn.style.filter = '', 120);
+      if (e){
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+
+    // NIE nie da się kliknąć + ucieka na samo zbliżenie (mysz/palec)
+    noBtn.addEventListener('click', dodge, { passive:false });
+    noBtn.addEventListener('pointerdown', dodge, { passive:false });
+    noBtn.addEventListener('pointerenter', dodge, { passive:false });
+    noBtn.addEventListener('mousemove', dodge, { passive:false });
+    noBtn.addEventListener('touchstart', dodge, { passive:false });
+    noBtn.addEventListener('focus', dodge);
+
+    // Serduszkowe konfetti (po TAK)
+    let heartTimer = null;
+
+    function spawnHeart(){
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+
+      const hearts = ["💗","💖","💕","💘","💝","💞","🩷"];
+      heart.textContent = hearts[(Math.random()*hearts.length)|0];
+
+      const x = Math.random() * window.innerWidth;
+      const drift = (Math.random() * 240 - 120).toFixed(0) + "px";
+      const duration = (Math.random() * 2.6 + 2.8).toFixed(2) + "s";
+      const size = (Math.random() * 18 + 18).toFixed(0) + "px";
+
+      heart.style.left = x + "px";
+      heart.style.setProperty("--drift", drift);
+      heart.style.animationDuration = duration;
+      heart.style.fontSize = size;
+
+      heartsLayer.appendChild(heart);
+
+      heart.addEventListener('animationend', () => {
+        heart.remove();
+      });
+    }
+
+    function startHearts(){
+      // sporo serduszek na start
+      for (let i=0;i<18;i++) setTimeout(spawnHeart, i*60);
+
+      // ciągłe “latanie”
+      heartTimer = setInterval(() => {
+        // w “paczkach” żeby wyglądało żywiej
+        const burst = 3 + ((Math.random()*4)|0);
+        for (let i=0;i<burst;i++) setTimeout(spawnHeart, i*70);
+      }, 280);
+    }
+
+    // Klik TAK -> zmiana widoku + gif + serca + tło kaczki/serca
+    yesBtn.addEventListener('click', () => {
+      body.classList.add('accepted');
+
+      // usuń przyciski
+      yesBtn.style.display = 'none';
+      noBtn.style.display  = 'none';
+
+      startHearts();
+    });
+
+    window.addEventListener('load', () => {
+      placeNoRandomly();
+      window.addEventListener('resize', () => {
+        if (!body.classList.contains('accepted')) placeNoRandomly();
+      });
+    });
+  </script>
+</body>
+</html>
